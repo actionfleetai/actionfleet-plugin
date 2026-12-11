@@ -71,3 +71,15 @@ class CodexCallbackTests(unittest.TestCase):
         self.assertFalse(unchanged)
         self.assertEqual(json.loads(result['ACTIONFLEET_OAUTH_REDIRECT_URIS']),
                          ['http://localhost/callback', 'http://127.0.0.1/', 'http://127.0.0.1/callback'])
+
+
+class AntigravityCallbackTests(unittest.TestCase):
+    def test_antigravity_adds_its_local_and_remote_agent_callbacks(self):
+        old = {'ACTIONFLEET_MCP_ENABLED': 'true', 'ACTIONFLEET_API_URL': DEV_ORIGIN,
+               'ACTIONFLEET_OAUTH_REDIRECT_URIS': json.dumps(['https://claude.ai/api/mcp/auth_callback'])}
+        result, unchanged = updated(json.dumps(old), 'antigravity')
+        self.assertFalse(unchanged)
+        self.assertEqual(json.loads(result['ACTIONFLEET_OAUTH_REDIRECT_URIS']),
+                         ['https://claude.ai/api/mcp/auth_callback', 'https://antigravity.google/oauth-callback',
+                          'https://antigravity.google.com/oauth/callback'])
+        self.assertTrue(updated(json.dumps(result), 'antigravity')[1])

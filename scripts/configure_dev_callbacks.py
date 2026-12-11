@@ -18,6 +18,8 @@ CALLBACKS = {
     'claude': ['https://claude.ai/api/mcp/auth_callback', 'http://localhost/callback'],
     # `codex mcp login` registers http://127.0.0.1:<ephemeral port>/callback; Fleet lets only the port vary.
     'codex': ['http://127.0.0.1/callback'],
+    # Antigravity's App, CLI and IDE sign in through the first; its Remote Agents through the second.
+    'antigravity': ['https://antigravity.google/oauth-callback', 'https://antigravity.google.com/oauth/callback'],
 }
 DEV_ORIGIN = 'https://api.actionfleet.dev'
 

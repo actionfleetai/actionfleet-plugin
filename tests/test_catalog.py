@@ -22,10 +22,19 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(set(claude), {p['name']})
             self.assertEqual(portable[p['name']]['url'], p['mcp_url'])
             self.assertEqual(claude[p['name']]['url'], p['mcp_url'])
-            for path in ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json', '.cursor-plugin/plugin.json'):
+            for path in ('plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/plugin.json', '.cursor-plugin/plugin.json'):
                 self.assertEqual(json.loads(files[root + path])['name'], p['name'])
-            # Codex reads a root plugin.json first and loads no MCP servers from it.
-            self.assertNotIn(root + 'plugin.json', files)
+            # The portable manifest Codex and Antigravity read: its skills from skills/, its server from mcp.json.
+            portable_manifest = json.loads(files[root + 'plugin.json'])
+            self.assertEqual(portable_manifest['$schema'], 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json')
+            self.assertFalse(set(portable_manifest) - {'$schema', 'name', 'version', 'description', 'author', 'homepage',
+                                                       'repository', 'license', 'keywords', 'extensions'})
+            openai = portable_manifest['extensions']['com.openai']
+            self.assertEqual(openai['interface']['displayName'], p['display_name'])
+            self.assertEqual((openai['interface']['logo'], openai['interface']['composerIcon']), ('./assets/icon.png',) * 2)
+            self.assertIn(root + openai['onboardingSkill'][2:], files)
+            # Codex drops a server that carries an OpenAI auth block from a Git marketplace install.
+            self.assertEqual(portable[p['name']], {'type': 'streamable-http', 'url': p['mcp_url']})
             codex = json.loads(files[root + '.codex-plugin/plugin.json'])
             self.assertEqual((codex['skills'], codex['mcpServers']), ('./skills/', './.mcp.json'))
             self.assertEqual(codex['interface']['displayName'], p['display_name'])

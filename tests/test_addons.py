@@ -41,7 +41,10 @@ class AddonTests(unittest.TestCase):
             self.assertLessEqual(order(version), newest)
             root = f'packages/{name}/'
             package = {path[len(root):] for path in files if path.startswith(root)}
-            self.assertFalse(package & {'mcp.json', '.mcp.json', 'plugin.json'}, name)
+            self.assertFalse(package & {'mcp.json', '.mcp.json'}, name)
+            portable = json.loads(files[root + 'plugin.json'])
+            self.assertEqual((portable['name'], portable['version']), (name, version))
+            self.assertNotIn('onboardingSkill', portable['extensions']['com.openai'])
             codex = json.loads(files[root + '.codex-plugin/plugin.json'])
             self.assertNotIn('mcpServers', codex)
             self.assertNotIn('extensions', codex)

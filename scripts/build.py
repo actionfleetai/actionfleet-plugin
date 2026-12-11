@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate complete Codex/Claude/Cursor packages: the core plugin from one public source, and skills-only add-ons."""
+"""Generate complete Codex/Claude/Cursor/Antigravity packages: the core plugin from one public source, and skills-only add-ons."""
 import argparse
 import json
 from pathlib import Path
@@ -22,6 +22,8 @@ ADDONS = {
                'skills/commit-messages/SKILL.md', 'skills/commit-messages/scripts/commit.py'},
 }
 ADDON_ICON = ROOT / 'icons/actionfleet.png'  # Add-ons don't depend on an environment, so they use the brand's icon.
+PLUGIN_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json'
+MCP_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json'
 
 
 def endpoint(value):
@@ -49,15 +51,21 @@ def reviewed(source, files):
 
 
 def manifests(manifest, mcp):
-    """Each host's native manifest. mcp links Codex to the package's server; onboarding is named only where set."""
+    """Each host's manifest. mcp links Codex to the package's server; onboarding is named only where set.
+
+    plugin.json is the portable Agent Plugins manifest (agent-plugins.org) that Codex (0.147 and later) and Antigravity
+    read; its skills come from skills/ and its server from mcp.json. Codex then ignores .codex-plugin/plugin.json, which
+    stays for older Codex. Claude Code and Cursor read their own folders."""
     common = {k: manifest[k] for k in ('name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords')}
     openai = manifest['extensions']['com.openai']
-    codex = {**common, 'skills': './skills/', **({'mcpServers': './.mcp.json'} if mcp else {}),
-             'interface': {**openai['interface'], 'composerIcon': './' + ICON, 'logo': './' + ICON}}
-    if 'onboardingSkill' in openai:
-        codex['extensions'] = {'com.openai': {'onboardingSkill': openai['onboardingSkill']}}
+    interface = {**openai['interface'], 'composerIcon': './' + ICON, 'logo': './' + ICON}
+    onboarding = {'onboardingSkill': openai['onboardingSkill']} if 'onboardingSkill' in openai else {}
+    portable = {'$schema': PLUGIN_SCHEMA, **common, 'extensions': {'com.openai': {**onboarding, 'interface': interface}}}
+    codex = {**common, 'skills': './skills/', **({'mcpServers': './.mcp.json'} if mcp else {}), 'interface': interface}
+    if onboarding:
+        codex['extensions'] = {'com.openai': onboarding}
     # Claude Code ignores icon; Anthropic's directory reads it for the listing.
-    return {'.codex-plugin/plugin.json': codex, '.claude-plugin/plugin.json': {**common, 'icon': './' + ICON},
+    return {'plugin.json': portable, '.codex-plugin/plugin.json': codex, '.claude-plugin/plugin.json': {**common, 'icon': './' + ICON},
             '.cursor-plugin/plugin.json': {**common, 'displayName': openai['interface']['displayName'], 'logo': ICON}}
 
 
@@ -93,22 +101,15 @@ def build(url, output, source=SOURCE, *, name=None, display_name=None, icon=None
     if display_name:
         manifest['extensions']['com.openai']['interface']['displayName'] = display_name
     plugin = output / 'plugins/actionfleet'
-    shutil.copytree(source, plugin)
-    # Codex reads a root plugin.json before .codex-plugin/plugin.json and loads no MCP servers from it (0.162), so the
-    # portable manifest stays the source only and each host gets its native manifest.
-    (plugin / 'plugin.json').unlink()
+    shutil.copytree(source, plugin)  # manifests() below rewrites the source plugin.json as the package's portable one.
     shutil.copyfile(ROOT / 'LICENSE', plugin / 'LICENSE')
     (plugin / ICON).parent.mkdir()
     shutil.copyfile(icon or ROOT / 'icons' / f'{name}.png', plugin / ICON)
     # One server per package: each connection to the authorized MCP is its own crew device, and it serves the start
-    # tools (bootstrap, get_guide) once signed in, so the anonymous /public/mcp stays server-side.
-    write(plugin / 'mcp.json', {
-        '$schema': 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
-        'mcpServers': {
-            name: {'type': 'streamable-http', 'url': url,
-                   'extensions': {'com.openai': {'auth': {'type': 'oauth', 'client': {'mode': 'dcr'}}}}},
-        },
-    })
+    # tools (bootstrap, get_guide) once signed in, so the anonymous /public/mcp stays server-side. The entry is the URL
+    # alone: hosts find OAuth and register (DCR) from the server's metadata. Codex 0.177 drops a server that carries
+    # an extensions.com.openai.auth block from a Git marketplace install, so none is written.
+    write(plugin / 'mcp.json', {'$schema': MCP_SCHEMA, 'mcpServers': {name: {'type': 'streamable-http', 'url': url}}})
     write(plugin / '.mcp.json', {'mcpServers': {name: {'type': 'http', 'url': url}}})
     for path, value in manifests(manifest, mcp=True).items():
         write(plugin / path, value)

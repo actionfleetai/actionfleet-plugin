@@ -27,7 +27,9 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(claude['mcpServers']['actionfleet']['url'], 'https://mcp.example.com/mcp')
             self.assertEqual(portable['mcpServers']['actionfleet']['type'], 'streamable-http')
             self.assertEqual(claude['mcpServers']['actionfleet']['type'], 'http')
-            self.assertEqual(portable['mcpServers']['actionfleet']['extensions']['com.openai']['auth']['type'], 'oauth')
+            # The URL alone: hosts discover OAuth and register from the server's metadata (Codex drops a server with an
+            # OpenAI auth block from a Git marketplace install).
+            self.assertNotIn('extensions', portable['mcpServers']['actionfleet'])
             for path in ['.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json']:
                 self.assertEqual(json.loads((root / path).read_text())['plugins'][0]['name'], 'actionfleet')
             # Every host's manifest names the profile's icon, packaged beside it.
@@ -41,7 +43,8 @@ class PackageTests(unittest.TestCase):
                 self.assertIn('actionfleet/mcp.json', names)
                 self.assertIn('actionfleet/assets/icon.png', names)
                 self.assertIn('actionfleet/.codex-plugin/plugin.json', names)
-                self.assertNotIn('actionfleet/plugin.json', names)
+                self.assertIn('actionfleet/plugin.json', names)
+                self.assertEqual(json.loads(z.read('actionfleet/plugin.json'))['$schema'], module.PLUGIN_SCHEMA)
                 self.assertIn('actionfleet/LICENSE', names)
                 self.assertIn('actionfleet/skills/setup/SKILL.md', names)
                 self.assertIn('actionfleet/skills/coordinate/SKILL.md', names)

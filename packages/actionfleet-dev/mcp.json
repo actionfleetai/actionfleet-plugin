@@ -3,17 +3,7 @@
   "mcpServers": {
     "actionfleet-dev": {
       "type": "streamable-http",
-      "url": "https://api.actionfleet.dev/mcp",
-      "extensions": {
-        "com.openai": {
-          "auth": {
-            "type": "oauth",
-            "client": {
-              "mode": "dcr"
-            }
-          }
-        }
-      }
+      "url": "https://api.actionfleet.dev/mcp"
     }
   }
 }

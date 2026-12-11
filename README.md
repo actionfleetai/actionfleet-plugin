@@ -73,14 +73,20 @@ Plugins directory under the Actionfleet marketplace and approve the sign-in it o
 server must allow `http://127.0.0.1/callback` (`scripts/configure_dev_callbacks.py
 --harness codex` adds it to dev's list; deploy dev afterwards).
 
-Each package carries a native `.codex-plugin/plugin.json`: Codex reads a root
-`plugin.json` first and loads no MCP servers from it, so packages ship none. For
-managed hosted workspaces, an administrator can import
+Each package carries the portable [Agent Plugins](https://agent-plugins.org) root
+`plugin.json` and `mcp.json`, which Codex 0.147 and later read; Codex then ignores the
+native `.codex-plugin/plugin.json`, kept for older Codex. The `mcp.json` entry is the
+URL alone: an `extensions.com.openai.auth` block on it, partial or complete, makes
+Codex drop the server from a Git marketplace install (checked in Codex CLI 0.177.1).
+
+Codex cloud uses the plugins installed for your ChatGPT account or workspace, not a
+local CLI install or a Git marketplace added on your computer. For managed hosted
+workspaces, an administrator can import
 `https://github.com/actionfleetai/actionfleet-plugin` through the workspace plugin
-marketplace settings. Availability varies by surface and workspace policy.
-Local CLI installation does not install a plugin into a Codex cloud chat. Until
-that host's package import is available, keep the hosted custom MCP connection at
-the stable dev URL and select it in the cloud chat.
+marketplace settings. Without that import, add the stable dev URL as a custom MCP
+server in ChatGPT's plugin settings, where workspace policy allows it, and select it
+in the cloud chat. Availability varies by surface and workspace policy; the cloud
+path is not yet checked here.
 
 ### Claude Code
 
@@ -142,6 +148,31 @@ Without the plugin, Crew › Connections › **Connect harness** on the Fleet si
 The package includes the portable `mcp.json` and native
 `.cursor-plugin/plugin.json`; every host uses the same skills. No CLI-only install step
 is presented as proof that a Cursor cloud agent is connected.
+
+### Antigravity
+
+**Not yet accepted by the server.** Fleet does not list `antigravity` among the
+harnesses `bootstrap` accepts, so an Antigravity session that bootstraps under its own
+name gets the supported list back and only the start tools until Fleet's backend adds
+it. Fleet's own dispatch already runs Google's Antigravity agent as `gemini-cloud`; that
+run gets its own run MCP and needs nothing from this repository.
+
+The MCP alone is the integration. Connect it from Antigravity's CLI:
+
+```sh
+agy mcp add --type http actionfleet-dev https://api.actionfleet.dev/mcp
+```
+
+or, in `~/.gemini/config/mcp_config.json` (a workspace's `.agents/mcp_config.json`),
+`{"mcpServers": {"actionfleet-dev": {"serverUrl": "https://api.actionfleet.dev/mcp"}}}`.
+Antigravity signs in with OAuth and registers itself from the server's metadata;
+the dev server must also allow Antigravity's OAuth callback, which
+`scripts/configure_dev_callbacks.py` does not add yet. Antigravity installs plugins
+from a repository root or a local folder, not from this marketplace's `packages/`
+subfolders, so to add the skills too, clone this repository and run
+`agy plugin install ./packages/actionfleet-dev` (or `./packages/extras`). Each package's
+portable `plugin.json` and `mcp.json` are the Agent Plugins format that Antigravity
+reads. None of this is checked in Antigravity yet.
 
 ## Opt-in skills
 
@@ -283,7 +314,10 @@ an exact report. GitHub is source/CI, not Fleet's coordination queue. Normal cha
 questions do not need a Ship.
 
 Bootstrap with the actual harness **before the first claim**, including
-`cursor-cloud` for Cursor Cloud Agents. If a connection's harness label is wrong,
+`cursor-cloud` for Cursor Cloud Agents, and a stable session id (the harness's own
+where it has one). Pass that session id wherever a later call takes one: one
+connection, such as a claude.ai connector, serves several sessions, and a write that
+names no session names none. If a connection's harness label is wrong,
 rerun bootstrap from that same harness with the correct name; recreating OAuth
 is unnecessary. The worker identity belongs to the authenticated connection;
 harness/version/session labels are client observations. Historical task reports

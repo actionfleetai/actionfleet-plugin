@@ -12,10 +12,14 @@ server's other tools change; wherever it and the server differ, follow the serve
 
 1. Read `references/installation.json` beside this skill: `name` is this plugin's MCP server,
    `mcp_url` its address and `plugin_version` this plugin's version. It is the plugin's only server.
+   If that file is missing, this is the plugin's unpackaged source, with no server: tell the
+   person to reinstall from the plugin's package folder (the plugin README), then stop.
 2. Find that server's tools. When its `bootstrap` is missing, the person signs in once in the
    browser with their Actionfleet account:
    - Claude Code: `/mcp`, choose `plugin:<name>:<name>`, then Authenticate.
    - Codex: approve the sign-in Codex offers for this plugin, or run `codex mcp login <name>`.
+   - Antigravity: `/plugin`, expand `<name>` under Installed, then Sign in. There the server is
+     named `fleet`.
    - Elsewhere: the host's MCP or connector settings.
    Then reload or start a new session if the tools still do not appear. Never ask for or paste
    passwords, tokens or secrets.

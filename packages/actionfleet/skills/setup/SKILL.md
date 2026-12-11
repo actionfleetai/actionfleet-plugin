@@ -23,9 +23,11 @@ server's other tools change; wherever it and the server differ, follow the serve
    address (added by hand or a claude.ai connector), use one, and tell the person they can remove
    the other: each connection is its own crew device and could claim Ships separately.
 4. Call that server's `bootstrap` once, as its description says, with the real harness this
-   session runs in (such as `claude-code`, `claude-code-cloud`, `codex`, `codex-cloud`, `cursor` or
-   `cursor-cloud`), only the models and capabilities this session really has, and `plugin_version`
-   from step 1.
+   session runs in (such as `claude-code`, `claude-code-cloud`, `codex`, `codex-cloud`, `copilot`,
+   `copilot-cloud`, `cursor`, `cursor-cloud` or `gemini-cloud`; an unsupported name gets the
+   supported list back), a stable session id (the harness's own, where it has one), only the models
+   and capabilities this session really has, and `plugin_version` from step 1. Pass that same
+   session id wherever a later call takes one: one connection can serve several sessions.
 5. Bootstrap's answer says whether this plugin matches the server. If it says the plugin is
    outdated, tell the person to update the Actionfleet plugin (the plugin README's update controls)
    and, until they do, follow the server's guides and tool descriptions, not this plugin's skills.

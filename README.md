@@ -157,7 +157,25 @@ name gets the supported list back and only the start tools until Fleet's backend
 it. Fleet's own dispatch already runs Google's Antigravity agent as `gemini-cloud`; that
 run gets its own run MCP and needs nothing from this repository.
 
-The MCP alone is the integration. Connect it from Antigravity's CLI:
+Install the plugin from its package folder; Antigravity takes a GitHub link to a folder:
+
+```sh
+agy plugin install https://github.com/actionfleetai/actionfleet-plugin/tree/main/packages/actionfleet-dev
+```
+
+Use `packages/extras` for the opt-in skills, or `/plugin install <path>` from a clone.
+Don't install from the repository's root link: Antigravity then installs the unpackaged
+skill sources under `plugins/`, without the MCP server. After installing, open `/plugin`,
+expand **actionfleet-dev** under Installed and choose **Sign in**.
+
+Each package carries Antigravity's own manifest, `.antigravity-plugin/plugin.json`, which
+it reads before the portable `plugin.json`, and its MCP server in `mcp_config.json` under
+the key `fleet`: Antigravity names a plugin's tools `mcp_<plugin>_<server>_<tool>` within
+64 characters. Antigravity never loads `.mcp.json` or, for these packages, `mcp.json`;
+`agy plugin validate` warns about both and about the shadowed `plugin.json`, as expected
+for a package that serves several hosts.
+
+Without the plugin, the MCP alone is the integration:
 
 ```sh
 agy mcp add --type http actionfleet-dev https://api.actionfleet.dev/mcp
@@ -165,14 +183,16 @@ agy mcp add --type http actionfleet-dev https://api.actionfleet.dev/mcp
 
 or, in `~/.gemini/config/mcp_config.json` (a workspace's `.agents/mcp_config.json`),
 `{"mcpServers": {"actionfleet-dev": {"serverUrl": "https://api.actionfleet.dev/mcp"}}}`.
-Antigravity signs in with OAuth and registers itself from the server's metadata;
-the dev server must also allow Antigravity's OAuth callback, which
-`scripts/configure_dev_callbacks.py` does not add yet. Antigravity installs plugins
-from a repository root or a local folder, not from this marketplace's `packages/`
-subfolders, so to add the skills too, clone this repository and run
-`agy plugin install ./packages/actionfleet-dev` (or `./packages/extras`). Each package's
-portable `plugin.json` and `mcp.json` are the Agent Plugins format that Antigravity
-reads. None of this is checked in Antigravity yet.
+Keep one of the two: each connection is its own crew device.
+
+Antigravity signs in with OAuth (PKCE) and registers itself from the server's metadata.
+The dev server must allow both of its callbacks: `https://antigravity.google/oauth-callback`
+for the App, CLI and IDE, and `https://antigravity.google.com/oauth/callback` for Remote
+Agents. `scripts/configure_dev_callbacks.py --harness antigravity` adds them to the dev
+configuration, which then needs a dev deployment. Remote Agents don't carry over local
+plugins that sign in through a browser, so they connect the MCP themselves.
+`scripts/check_antigravity_package.py` checks what the Antigravity CLI loads and installs;
+sign-in and a native Antigravity session are not yet checked.
 
 ## Opt-in skills
 
@@ -352,7 +372,12 @@ Anthropic's directory listing; Claude Code ignores it).
 throwaway `CODEX_HOME`, no sign-in) what it loads from each package and fails
 unless its one MCP server, the three skills, the onboarding skill and its icon appear, and
 unless `extras` loads its skills and icon with no MCP server; CI runs
-it with a pinned Codex. Never hand-edit generated packages.
+it with a pinned Codex. `python3 scripts/check_antigravity_package.py` does the same with
+a real Antigravity CLI (`agy plugin validate` and `agy plugin install`, throwaway `HOME`, no
+sign-in): each package must load from `.antigravity-plugin/plugin.json` with its one MCP
+server and three skills, `extras` with its skills and none, with no errors and no warnings
+beyond the expected ones; CI runs it with a checksum-pinned `agy`. Never hand-edit
+generated packages.
 
 Commit subjects are Conventional Commits (the `commit-messages` skill in `extras`;
 `git config core.hooksPath .githooks` checks each one as you commit). To land, run
@@ -396,7 +421,9 @@ tokens, task IDs or callbacks are automatically copied into production.
 Sources: [OpenAI packaging](https://developers.openai.com/plugins/build/plugins),
 [OpenAI workspace marketplace sync](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github),
 [Claude plugin installation/updates](https://code.claude.com/docs/en/discover-plugins),
-[Cursor plugins](https://cursor.com/docs/plugins) and
-[Cursor manifest reference](https://cursor.com/docs/reference/plugins).
+[Cursor plugins](https://cursor.com/docs/plugins),
+[Cursor manifest reference](https://cursor.com/docs/reference/plugins),
+[Antigravity plugins](https://antigravity.google/docs/build-plugins) and
+[Antigravity MCP](https://antigravity.google/docs/mcp).
 
 Licensed under the [MIT License](LICENSE).

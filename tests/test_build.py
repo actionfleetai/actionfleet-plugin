@@ -30,6 +30,10 @@ class PackageTests(unittest.TestCase):
             # The URL alone: hosts discover OAuth and register from the server's metadata (Codex drops a server with an
             # OpenAI auth block from a Git marketplace install).
             self.assertNotIn('extensions', portable['mcpServers']['actionfleet'])
+            # Antigravity loads a plugin's servers only from mcp_config.json, under a short key: it names the tools
+            # mcp_<plugin>_<server>_<tool> within 64 characters.
+            antigravity = json.loads((plugin / 'mcp_config.json').read_text())
+            self.assertEqual(antigravity, {'mcpServers': {'fleet': {'serverUrl': 'https://mcp.example.com/mcp'}}})
             for path in ['.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json']:
                 self.assertEqual(json.loads((root / path).read_text())['plugins'][0]['name'], 'actionfleet')
             # Every host's manifest names the profile's icon, packaged beside it.
@@ -38,6 +42,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual((codex['logo'], codex['composerIcon']), ('./assets/icon.png', './assets/icon.png'))
             self.assertEqual(json.loads((plugin / '.claude-plugin/plugin.json').read_text())['icon'], './assets/icon.png')
             self.assertEqual(json.loads((plugin / '.cursor-plugin/plugin.json').read_text())['logo'], 'assets/icon.png')
+            self.assertEqual(json.loads((plugin / '.antigravity-plugin/plugin.json').read_text())['logo'], 'assets/icon.png')
             with zipfile.ZipFile(archive) as z:
                 names = z.namelist()
                 self.assertIn('actionfleet/mcp.json', names)
@@ -45,6 +50,8 @@ class PackageTests(unittest.TestCase):
                 self.assertIn('actionfleet/.codex-plugin/plugin.json', names)
                 self.assertIn('actionfleet/plugin.json', names)
                 self.assertEqual(json.loads(z.read('actionfleet/plugin.json'))['$schema'], module.PLUGIN_SCHEMA)
+                self.assertIn('actionfleet/mcp_config.json', names)
+                self.assertIn('actionfleet/.antigravity-plugin/plugin.json', names)
                 self.assertIn('actionfleet/LICENSE', names)
                 self.assertIn('actionfleet/skills/setup/SKILL.md', names)
                 self.assertIn('actionfleet/skills/coordinate/SKILL.md', names)

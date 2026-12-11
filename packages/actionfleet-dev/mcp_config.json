@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "fleet": {
+      "serverUrl": "https://api.actionfleet.dev/mcp"
+    }
+  }
+}

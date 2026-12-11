@@ -24,6 +24,9 @@ ADDONS = {
 ADDON_ICON = ROOT / 'icons/actionfleet.png'  # Add-ons don't depend on an environment, so they use the brand's icon.
 PLUGIN_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json'
 MCP_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json'
+ANTIGRAVITY_SCHEMA = 'https://antigravity.google/schemas/v1/plugin.json'
+# Antigravity names a plugin's tools mcp_<plugin>_<server>_<tool> within 64 characters, so its server key is short.
+ANTIGRAVITY_SERVER = 'fleet'
 
 
 def endpoint(value):
@@ -53,9 +56,10 @@ def reviewed(source, files):
 def manifests(manifest, mcp):
     """Each host's manifest. mcp links Codex to the package's server; onboarding is named only where set.
 
-    plugin.json is the portable Agent Plugins manifest (agent-plugins.org) that Codex (0.147 and later) and Antigravity
-    read; its skills come from skills/ and its server from mcp.json. Codex then ignores .codex-plugin/plugin.json, which
-    stays for older Codex. Claude Code and Cursor read their own folders."""
+    plugin.json is the portable Agent Plugins manifest (agent-plugins.org) that Codex (0.147 and later) reads; its
+    skills come from skills/ and its server from mcp.json. Codex then ignores .codex-plugin/plugin.json, which stays
+    for older Codex. Antigravity reads .antigravity-plugin/plugin.json first and its server from mcp_config.json
+    (mcp.json only behind a flag). Claude Code and Cursor read their own folders."""
     common = {k: manifest[k] for k in ('name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords')}
     openai = manifest['extensions']['com.openai']
     interface = {**openai['interface'], 'composerIcon': './' + ICON, 'logo': './' + ICON}
@@ -64,9 +68,14 @@ def manifests(manifest, mcp):
     codex = {**common, 'skills': './skills/', **({'mcpServers': './.mcp.json'} if mcp else {}), 'interface': interface}
     if onboarding:
         codex['extensions'] = {'com.openai': onboarding}
+    antigravity = {'$schema': ANTIGRAVITY_SCHEMA, 'name': common['name'], 'displayName': openai['interface']['displayName'],
+                   'description': common['description'], 'version': common['version'], 'logo': ICON,
+                   'suggestedPrompts': openai['interface']['defaultPrompt'][:3],
+                   **{k: common[k] for k in ('author', 'homepage', 'repository', 'license', 'keywords')}}
     # Claude Code ignores icon; Anthropic's directory reads it for the listing.
     return {'plugin.json': portable, '.codex-plugin/plugin.json': codex, '.claude-plugin/plugin.json': {**common, 'icon': './' + ICON},
-            '.cursor-plugin/plugin.json': {**common, 'displayName': openai['interface']['displayName'], 'logo': ICON}}
+            '.cursor-plugin/plugin.json': {**common, 'displayName': openai['interface']['displayName'], 'logo': ICON},
+            '.antigravity-plugin/plugin.json': antigravity}
 
 
 def addon(name, source=None):
@@ -111,6 +120,7 @@ def build(url, output, source=SOURCE, *, name=None, display_name=None, icon=None
     # an extensions.com.openai.auth block from a Git marketplace install, so none is written.
     write(plugin / 'mcp.json', {'$schema': MCP_SCHEMA, 'mcpServers': {name: {'type': 'streamable-http', 'url': url}}})
     write(plugin / '.mcp.json', {'mcpServers': {name: {'type': 'http', 'url': url}}})
+    write(plugin / 'mcp_config.json', {'mcpServers': {ANTIGRAVITY_SERVER: {'serverUrl': url}}})
     for path, value in manifests(manifest, mcp=True).items():
         write(plugin / path, value)
     write(output / '.agents/plugins/marketplace.json', {

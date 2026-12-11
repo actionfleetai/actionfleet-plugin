@@ -1,0 +1,25 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "actionfleet-dev",
+  "displayName": "Actionfleet Dev",
+  "description": "Coordinate authorized tasks across your connected Codex, Claude and Cursor harnesses with Actionfleet.",
+  "version": "2026.1211.1",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Set up this harness for Actionfleet.",
+    "Find and claim an eligible Actionfleet task.",
+    "Split this work into independent Fleet tasks and collect their results."
+  ],
+  "author": {
+    "name": "Actionfleet",
+    "url": "https://actionfleet.ai"
+  },
+  "homepage": "https://actionfleet.ai",
+  "repository": "https://github.com/actionfleetai/actionfleet-plugin",
+  "license": "MIT",
+  "keywords": [
+    "coordination",
+    "mcp",
+    "harness"
+  ]
+}

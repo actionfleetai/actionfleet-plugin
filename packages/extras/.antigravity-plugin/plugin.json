@@ -1,0 +1,26 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "extras",
+  "displayName": "Actionfleet Extras",
+  "description": "Opt-in Actionfleet skills: write and tighten agent skills, title chats with their Ship, write Conventional Commits.",
+  "version": "2026.1211.1",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Tighten this skill.",
+    "Write the commit message for these changes.",
+    "Title this chat with its Ship."
+  ],
+  "author": {
+    "name": "Actionfleet",
+    "url": "https://actionfleet.ai"
+  },
+  "homepage": "https://actionfleet.ai",
+  "repository": "https://github.com/actionfleetai/actionfleet-plugin",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "commits",
+    "conventional-commits",
+    "titles"
+  ]
+}

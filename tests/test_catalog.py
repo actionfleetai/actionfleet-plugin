@@ -22,9 +22,20 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(set(claude), {p['name']})
             self.assertEqual(portable[p['name']]['url'], p['mcp_url'])
             self.assertEqual(claude[p['name']]['url'], p['mcp_url'])
-            for path in ('plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/plugin.json', '.cursor-plugin/plugin.json'):
+            for path in ('plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/plugin.json', '.cursor-plugin/plugin.json',
+                         '.antigravity-plugin/plugin.json'):
                 self.assertEqual(json.loads(files[root + path])['name'], p['name'])
-            # The portable manifest Codex and Antigravity read: its skills from skills/, its server from mcp.json.
+            # Antigravity's own manifest wins over plugin.json there, and its server comes only from mcp_config.json.
+            antigravity = json.loads(files[root + '.antigravity-plugin/plugin.json'])
+            self.assertEqual(antigravity['$schema'], 'https://antigravity.google/schemas/v1/plugin.json')
+            self.assertFalse(set(antigravity) - {'$schema', 'name', 'displayName', 'description', 'version', 'logo',
+                                                 'suggestedPrompts', 'author', 'homepage', 'repository', 'license', 'keywords'})
+            self.assertEqual((antigravity['displayName'], antigravity['logo']), (p['display_name'], 'assets/icon.png'))
+            self.assertTrue(1 <= len(antigravity['suggestedPrompts']) <= 3)
+            self.assertEqual(json.loads(files[root + 'mcp_config.json']), {'mcpServers': {'fleet': {'serverUrl': p['mcp_url']}}})
+            listed = json.loads((ROOT / 'server-tools.json').read_text())['listed']
+            self.assertLessEqual(max(len(f"mcp_{p['name']}_fleet_{tool}") for tool in listed), 64)
+            # The portable manifest Codex reads: its skills from skills/, its server from mcp.json.
             portable_manifest = json.loads(files[root + 'plugin.json'])
             self.assertEqual(portable_manifest['$schema'], 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json')
             self.assertFalse(set(portable_manifest) - {'$schema', 'name', 'version', 'description', 'author', 'homepage',

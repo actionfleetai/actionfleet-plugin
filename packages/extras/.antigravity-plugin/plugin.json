@@ -3,7 +3,7 @@
   "name": "extras",
   "displayName": "Actionfleet Extras",
   "description": "Opt-in Actionfleet skills: write and tighten agent skills, title chats with their Ship, write Conventional Commits.",
-  "version": "2026.1211.1",
+  "version": "2026.1211.2",
   "logo": "assets/icon.png",
   "suggestedPrompts": [
     "Tighten this skill.",

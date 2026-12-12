@@ -151,13 +151,13 @@ is presented as proof that a Cursor cloud agent is connected.
 
 ### Antigravity
 
-**Not yet accepted by the server.** Fleet does not list `antigravity` among the
-harnesses `bootstrap` accepts, so an Antigravity session that bootstraps under its own
-name gets the supported list back and only the start tools until Fleet's backend adds
-it. Fleet's own dispatch already runs Google's Antigravity agent as `gemini-cloud`; that
-run gets its own run MCP and needs nothing from this repository.
+The dev server (`api.actionfleet.dev`) accepts both `antigravity` (App, CLI and IDE) and
+`antigravity-cloud` (Remote Agents) and allows both of Antigravity's OAuth callbacks. Fleet's own
+dispatch of Google's managed Antigravity agent is a separate crew, `gemini-cloud`, with its own
+run MCP and needs nothing from this repository.
 
-Install the plugin from its package folder; Antigravity takes a GitHub link to a folder:
+**Local (App, CLI, IDE):** install the plugin from its package folder; Antigravity takes a GitHub
+link to a folder:
 
 ```sh
 agy plugin install https://github.com/actionfleetai/actionfleet-plugin/tree/main/packages/actionfleet-dev
@@ -167,6 +167,11 @@ Use `packages/extras` for the opt-in skills, or `/plugin install <path>` from a 
 Don't install from the repository's root link: Antigravity then installs the unpackaged
 skill sources under `plugins/`, without the MCP server. After installing, open `/plugin`,
 expand **actionfleet-dev** under Installed and choose **Sign in**.
+
+**Remote Agents (`antigravity.google.com`):** Remote Agents don't inherit local browser-signed-in
+plugins. Connect Actionfleet in Antigravity **Customizations** (Plugins or MCP Servers) using
+`https://api.actionfleet.dev/mcp` (or install `packages/actionfleet-dev`), complete the browser
+OAuth sign-in, and **start a new conversation** so the MCP tools load at conversation start.
 
 Each package carries Antigravity's own manifest, `.antigravity-plugin/plugin.json`, which
 it reads before the portable `plugin.json`, and its MCP server in `mcp_config.json` under
@@ -185,14 +190,13 @@ or, in `~/.gemini/config/mcp_config.json` (a workspace's `.agents/mcp_config.jso
 `{"mcpServers": {"actionfleet-dev": {"serverUrl": "https://api.actionfleet.dev/mcp"}}}`.
 Keep one of the two: each connection is its own crew device.
 
-Antigravity signs in with OAuth (PKCE) and registers itself from the server's metadata.
-The dev server must allow both of its callbacks: `https://antigravity.google/oauth-callback`
-for the App, CLI and IDE, and `https://antigravity.google.com/oauth/callback` for Remote
-Agents. `scripts/configure_dev_callbacks.py --harness antigravity` adds them to the dev
-configuration, which then needs a dev deployment. Remote Agents don't carry over local
-plugins that sign in through a browser, so they connect the MCP themselves.
-`scripts/check_antigravity_package.py` checks what the Antigravity CLI loads and installs;
-sign-in and a native Antigravity session are not yet checked.
+Antigravity signs in with OAuth (PKCE) and registers itself from the server's metadata (DCR).
+The dev server allows both callbacks: `https://antigravity.google/oauth-callback` for the App,
+CLI and IDE, and `https://antigravity.google.com/oauth/callback` for Remote Agents
+(`scripts/configure_dev_callbacks.py --harness antigravity` manages both in dev).
+`scripts/check_antigravity_package.py` verifies in CI what the Antigravity CLI loads and installs;
+live OAuth sign-in and a native Antigravity Ship session remain to be verified by signing in from
+a fresh session.
 
 ## Opt-in skills
 

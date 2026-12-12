@@ -1,7 +1,7 @@
 {
   "name": "actionfleet-dev",
-  "version": "2026.1211.2",
-  "description": "Coordinate authorized tasks across your connected Codex, Claude and Cursor harnesses with Actionfleet.",
+  "version": "2026.1211.3",
+  "description": "Coordinate authorized tasks across your connected Codex, Claude, Cursor, Copilot and Antigravity harnesses with Actionfleet.",
   "author": {
     "name": "Actionfleet",
     "url": "https://actionfleet.ai"

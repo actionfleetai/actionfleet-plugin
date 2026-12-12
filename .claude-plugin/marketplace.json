@@ -9,7 +9,7 @@
       "name": "actionfleet-dev",
       "source": "./packages/actionfleet-dev",
       "description": "Actionfleet task coordination: Actionfleet Dev",
-      "version": "2026.1211.2"
+      "version": "2026.1211.3"
     },
     {
       "name": "extras",

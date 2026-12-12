@@ -6,9 +6,9 @@
   "installable": true,
   "protocol": "actionfleet/2",
   "icon_background": "#1f7cf2",
-  "plugin_version": "2026.1211.2",
+  "plugin_version": "2026.1211.3",
   "release_date": "2026-12-11",
-  "release_build": 2,
-  "release_label": "2026.12.11 (2)",
+  "release_build": 3,
+  "release_label": "2026.12.11 (3)",
   "release_timezone": "America/Los_Angeles"
 }
